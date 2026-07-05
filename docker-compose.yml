@@ -1,0 +1,16 @@
+version: "3.8"
+
+services:
+  bid-smart-backend:
+    build: .
+    container_name: bid-smart-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/work/logs/bid-smart-backend
+      - ./.env:/app/.env
+    environment:
+      - TZ=Asia/Shanghai
+    command: python src/main.py

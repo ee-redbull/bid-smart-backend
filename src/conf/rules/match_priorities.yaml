@@ -1,0 +1,98 @@
+# 匹配层定义 — 按优先级顺序尝试，首个命中即返回
+# 新增匹配层: 加一条目 + 实现对应 Strategy 类即可
+
+strategies:
+  - id: "purchaser_same_industry_amount"
+    label: "1级·同单位+同行业+金额相近"
+    class: "src.core.matcher_strategies.PurchaserSameIndustryAmountStrategy"
+    enabled: true
+    fetch_limit_multiplier: 10
+
+  - id: "purchaser_same_industry"
+    label: "2级·同单位+同行业"
+    class: "src.core.matcher_strategies.PurchaserSameIndustryStrategy"
+    enabled: true
+    fetch_limit_multiplier: 10
+
+  - id: "purchaser_cross"
+    label: "3级·同单位(不限行业)"
+    class: "src.core.matcher_strategies.PurchaserCrossStrategy"
+    enabled: true
+    fetch_limit_multiplier: 10
+
+  - id: "industry_keywords"
+    label: "4级·同行业+同城市关键词"
+    class: "src.core.matcher_strategies.IndustryKeywordsStrategy"
+    enabled: true
+    fetch_limit_multiplier: 10
+
+  - id: "same_clean_item_industry_amount"
+    label: "5级·同项目类型+同行业+金额相近"
+    class: "src.core.matcher_strategies.SameCleanItemStrategy"
+    enabled: true
+    fetch_limit_multiplier: 10
+    min_accepted_count: 4   # >= 4 条才采纳
+
+  - id: "industry_same_city"
+    label: "6级·医卫兑底"
+    class: "src.core.matcher_strategies.IndustrySameCityStrategy"
+    enabled: true
+    fetch_limit_multiplier: 10
+    required_industry: "医卫康养"
+
+  - id: "cross_industry"
+    label: "7级·跨行业兑底"
+    class: "src.core.matcher_strategies.CrossIndustryStrategy"
+    enabled: true
+    fetch_limit_multiplier: 10
+
+# 动态金额匹配区间 (单位: 万元)
+amount_ranges:
+  - min: 100        # >= 100万
+    lo: 0.7
+    hi: 1.5
+  - min: 10         # 10-100万
+    lo: 0.5
+    hi: 2.0
+  - min: 0          # < 10万 (含 None)
+    lo: 0.3
+    hi: 3.0
+
+# 匹配层标签 (用于决策面板)
+match_layer_labels:
+  purchaser_same_industry_amount: "1级·同单位+同行业+金额相近"
+  purchaser_same_industry: "2级·同单位+同行业"
+  same_clean_item_industry_amount: "2.5级·同项目类型+同行业+金额相近"
+  industry_keywords: "3级·同行业+同城市关键词"
+  cross_industry: "4级·跨行业兑底"
+  none: "兑底·无有效匹配"
+
+# 通用设备词 (用于清洗后项目匹配)
+generic_device_words:
+  - "电梯"
+  - "空调"
+  - "冰箱"
+  - "洗衣机"
+  - "电脑"
+  - "打印机"
+  - "服务器"
+  - "机床"
+  - "呼吸机"
+  - "麻醉机"
+  - "监护仪"
+  - "彩超"
+  - "CT"
+  - "MR"
+  - "X光"
+  - "系统"
+  - "设备"
+  - "软件"
+  - "硬件"
+  - "服务"
+  - "采购"
+  - "项目"
+
+# 铁规 - 折扣率阈值
+discount:
+  full_competition: 0.70     # ≤ 70%: 充分竞争
+  controlled_high: 0.95      # ≥ 95%: 高度可能控标
